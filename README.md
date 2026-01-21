@@ -15,6 +15,7 @@ Django asosida yaratilgan e-commerce loyihasi. PostgreSQL ma'lumotlar bazasi, cu
 
 - Python 3.14+
 - PostgreSQL
+- uv (Python package manager) - [Install uv](https://github.com/astral-sh/uv)
 - Django 6.0.1
 - Pillow (rasm uchun)
 - psycopg2-binary (PostgreSQL uchun)
@@ -26,6 +27,8 @@ Django asosida yaratilgan e-commerce loyihasi. PostgreSQL ma'lumotlar bazasi, cu
 ```bash
 uv venv
 source .venv/bin/activate  # macOS/Linux
+# yoki Windows uchun:
+# .venv\Scripts\activate
 ```
 
 ### 2. Paketlarni o'rnatish
@@ -51,22 +54,31 @@ Yoki mavjud PostgreSQL'dan foydalaning.
 
 ### 4. Database sozlamalari
 
-`root/settings.py` faylida database sozlamalari:
+`root/settings.py` faylida database sozlamalarini o'zgartiring:
 
 ```python
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'DBNAME',
-        'USER': 'DBUSER',
-        'PASSWORD': 'DBPASSWORD',
-        'HOST': 'DBHOST',
-        'PORT': 'DBPORT',
+        'NAME': 'postgres',        # Database nomi
+        'USER': 'postgres',        # Database user
+        'PASSWORD': '1',           # Database parol
+        'HOST': 'localhost',       # Database host
+        'PORT': '5433',            # Database port
     }
 }
 ```
 
+**Eslatma:** Docker container ishlatayotgan bo'lsangiz, `HOST` ni `pg` (container nomi) yoki `localhost` qiling.
+
 ### 5. Migrations qo'llash
+
+```bash
+uv run python manage.py makemigrations
+uv run python manage.py migrate
+```
+
+Yoki virtual environment faollashtirilgan bo'lsa:
 
 ```bash
 python manage.py makemigrations
@@ -76,12 +88,24 @@ python manage.py migrate
 ### 6. Superuser yaratish
 
 ```bash
+uv run python manage.py createsuperuser
+```
+
+Yoki virtual environment faollashtirilgan bo'lsa:
+
+```bash
 python manage.py createsuperuser
 ```
 
 Email va parolni kiriting.
 
 ## 🏃 Running the Project
+
+```bash
+uv run python manage.py runserver
+```
+
+Yoki virtual environment faollashtirilgan bo'lsa:
 
 ```bash
 python manage.py runserver
@@ -118,10 +142,12 @@ hack/
 │           ├── home.html
 │           └── category_list.html
 ├── media/                 # Upload qilingan fayllar
+│   └── catalog/           # Product rasmlari (category struktura bo'yicha)
 ├── static/                # Static fayllar
 ├── templates/             # Global templates
 ├── manage.py
-└── requirements.txt
+├── pyproject.toml         # Dependencies (uv uchun)
+└── uv.lock                # Lock file (uv uchun)
 ```
 
 ## 🔗 URLs
@@ -182,7 +208,9 @@ CustomUser model email asosida ishlaydi:
 PostgreSQL ishlatiladi. Docker container'da ishlatayotgan bo'lsangiz, container nomi `pg` bo'lishi kerak.
 
 ### Media Files
-Rasmlar `media/products/` papkasida saqlanadi.
+Rasmlar `media/catalog/` papkasida saqlanadi. Category struktura bo'yicha tashkil etiladi:
+- `media/catalog/{category_slug}/{child_category_slug}/{filename}`
+- Masalan: `media/catalog/electronics/phones/iphone.png`
 
 ### Static Files
 Static fayllar `static/` papkasida saqlanadi.
